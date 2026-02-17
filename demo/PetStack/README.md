@@ -32,8 +32,8 @@ This demo models a deep app architecture:
 ## Validate Layer Resolution
 
 ```bash
-swift run --package-path /Users/bri/dev/package-compose package-compose validate \
-  --composition /Users/bri/dev/package-compose/demo/PetStack/Composition.swift \
+swift run --package-path . package-compose validate \
+  --composition demo/PetStack/Composition.swift \
   --layer app
 ```
 
@@ -46,8 +46,8 @@ This prints:
 ## Build Upgrade Waves (Core Major Bump Planning)
 
 ```bash
-swift run --package-path /Users/bri/dev/package-compose package-compose plan-upgrade \
-  --composition /Users/bri/dev/package-compose/demo/PetStack/Composition.swift \
+swift run --package-path . package-compose plan-upgrade \
+  --composition demo/PetStack/Composition.swift \
   --from core \
   --to app \
   --bump major
@@ -58,8 +58,8 @@ This prints ordered waves (`core`, `services`, `domains`, ...) and direct reposi
 To preview exact `gh` commands without creating PRs:
 
 ```bash
-swift run --package-path /Users/bri/dev/package-compose package-compose open-upgrade-prs \
-  --composition /Users/bri/dev/package-compose/demo/PetStack/Composition.swift \
+swift run --package-path . package-compose open-upgrade-prs \
+  --composition demo/PetStack/Composition.swift \
   --from core \
   --to app \
   --bump major \
@@ -70,7 +70,7 @@ swift run --package-path /Users/bri/dev/package-compose package-compose open-upg
 ## Build The App
 
 ```bash
-swift build --package-path /Users/bri/dev/package-compose/demo/PetStack/App
+swift build --package-path demo/PetStack/App
 ```
 
 ## Why This Helps With Core Major Bumps
