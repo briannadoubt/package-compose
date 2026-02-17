@@ -6,6 +6,11 @@ public enum VersionBump: String, Sendable {
     case patch
 }
 
+public enum UpgradePlanOutputFormat: String, Sendable {
+    case text
+    case json
+}
+
 public struct UpgradeLayerStep: Sendable, Equatable {
     public let layer: String
     public let repositories: [ComposedDependency]
@@ -55,6 +60,45 @@ public struct UpgradePlan: Sendable, Equatable {
         }
 
         return lines.joined(separator: "\n")
+    }
+
+    public func rendered(format: UpgradePlanOutputFormat) throws -> String {
+        switch format {
+        case .text:
+            return rendered
+        case .json:
+            return try renderedJSON()
+        }
+    }
+
+    private func renderedJSON() throws -> String {
+        let jsonObject: [String: Any] = [
+            "fromLayer": fromLayer,
+            "toLayer": toLayer,
+            "bump": bump.rawValue,
+            "affectedLayerCount": orderedLayers.count,
+            "repositoryCount": repositoryCount,
+            "waves": orderedLayers.enumerated().map { index, step in
+                [
+                    "number": index + 1,
+                    "layer": step.layer,
+                    "repositories": step.repositories
+                        .sorted(by: { $0.url < $1.url })
+                        .map {
+                            [
+                                "url": $0.url,
+                                "requirement": $0.requirement.renderedClause
+                            ]
+                        }
+                ]
+            }
+        ]
+
+        let data = try JSONSerialization.data(withJSONObject: jsonObject, options: [.prettyPrinted, .sortedKeys])
+        guard let output = String(data: data, encoding: .utf8) else {
+            throw PackageComposeError.commandFailed("Failed to encode upgrade plan JSON.")
+        }
+        return output
     }
 }
 

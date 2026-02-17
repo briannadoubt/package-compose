@@ -73,6 +73,106 @@ final class PackageComposeCoreTests: XCTestCase {
         XCTAssertTrue(output.contains("Selected layer: dev"))
     }
 
+    func testUpgradePlannerBuildsOrderedWavesFromLayerPath() throws {
+        let composition = Composition(layers: [
+            CompositionLayer(name: "core", dependencies: [
+                ComposedDependency(url: "https://example.local/core/network.git", requirement: .from("2.0.0"))
+            ]),
+            CompositionLayer(name: "services", extends: ["core"], dependencies: [
+                ComposedDependency(url: "https://example.local/services/cat.git", requirement: .from("3.0.0"))
+            ]),
+            CompositionLayer(name: "app", extends: ["services"], dependencies: [
+                ComposedDependency(url: "https://example.local/app/app.git", requirement: .from("4.0.0"))
+            ])
+        ])
+
+        let plan = try UpgradePlanner.plan(
+            composition: composition,
+            from: "core",
+            to: "app",
+            bump: .major
+        )
+
+        XCTAssertEqual(plan.orderedLayers.map(\.layer), ["core", "services", "app"])
+        XCTAssertEqual(plan.repositoryCount, 3)
+        XCTAssertTrue(plan.rendered.contains("Wave 1: core"))
+        XCTAssertTrue(plan.rendered.contains("Wave 3: app"))
+    }
+
+    func testUpgradePlanCanRenderJSON() throws {
+        let composition = Composition(layers: [
+            CompositionLayer(name: "core", dependencies: [
+                ComposedDependency(url: "https://example.local/core/network.git", requirement: .from("2.0.0"))
+            ]),
+            CompositionLayer(name: "app", extends: ["core"], dependencies: [
+                ComposedDependency(url: "https://example.local/app/app.git", requirement: .from("4.0.0"))
+            ])
+        ])
+
+        let plan = try UpgradePlanner.plan(
+            composition: composition,
+            from: "core",
+            to: "app",
+            bump: .major
+        )
+        let json = try plan.rendered(format: .json)
+        let data = try XCTUnwrap(json.data(using: .utf8))
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["fromLayer"] as? String, "core")
+        XCTAssertEqual(object["toLayer"] as? String, "app")
+        XCTAssertEqual(object["bump"] as? String, "major")
+        XCTAssertEqual(object["affectedLayerCount"] as? Int, 2)
+        XCTAssertEqual(object["repositoryCount"] as? Int, 2)
+        let waves = try XCTUnwrap(object["waves"] as? [[String: Any]])
+        XCTAssertEqual(waves.count, 2)
+    }
+
+    func testGitHubRepositoryRefParsesHTTPSAndSSH() {
+        XCTAssertEqual(
+            GitHubRepositoryRef.parse(from: "https://github.com/openai/openai-cookbook.git"),
+            GitHubRepositoryRef(owner: "openai", name: "openai-cookbook")
+        )
+        XCTAssertEqual(
+            GitHubRepositoryRef.parse(from: "git@github.com:apple/swift.git"),
+            GitHubRepositoryRef(owner: "apple", name: "swift")
+        )
+        XCTAssertNil(GitHubRepositoryRef.parse(from: "https://example.local/foo/bar.git"))
+    }
+
+    func testDraftPRRequestRendersCommand() {
+        let request = DraftPRRequest(
+            repository: GitHubRepositoryRef(owner: "openai", name: "demo"),
+            base: "main",
+            head: "upgrade/core-major-services",
+            title: "[MAJOR] core wave services: demo",
+            body: "Line 1\nLine 2"
+        )
+
+        let command = request.renderedCommand
+        XCTAssertTrue(command.contains("gh pr create"))
+        XCTAssertTrue(command.contains("--repo openai/demo"))
+        XCTAssertTrue(command.contains("--base main"))
+        XCTAssertTrue(command.contains("--head upgrade/core-major-services"))
+        XCTAssertTrue(command.contains("--draft"))
+    }
+
+    func testUpgradePlannerFailsWhenFromIsNotInPath() throws {
+        let composition = Composition(layers: [
+            CompositionLayer(name: "core", dependencies: []),
+            CompositionLayer(name: "services", extends: ["core"], dependencies: []),
+            CompositionLayer(name: "app", extends: ["services"], dependencies: [])
+        ])
+
+        XCTAssertThrowsError(
+            try UpgradePlanner.plan(composition: composition, from: "featurekit", to: "app", bump: .major)
+        ) { error in
+            guard case PackageComposeError.usage = error else {
+                XCTFail("Expected usage error, got \(error)")
+                return
+            }
+        }
+    }
+
     func testCompositionRetainsLegacyEnvironmentScopedDependencies() throws {
         let url = try makeTempFile(named: "Composition.swift", contents: """
         import Foundation

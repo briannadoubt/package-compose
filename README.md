@@ -60,6 +60,9 @@ Legacy top-level `dependencies` + optional `in: ["env"]` entries are still suppo
 ```bash
 swift run package-compose init
 swift run package-compose validate --composition Composition.swift --layer dev
+swift run package-compose plan-upgrade --composition Composition.swift --from core --to app --bump major --format json
+swift run package-compose open-upgrade-prs --composition Composition.swift --from core --to app --bump major
+swift run package-compose open-upgrade-prs --composition Composition.swift --from core --to app --bump major --yes --dry-run
 swift run package-compose resolve --composition Composition.swift --package Package.swift --layer dev
 swift run package-compose generate-package --name MyPackage --composition Composition.swift --layer dev --output Package.generated.swift --type executable
 swift run package-compose scaffold-package --name MyPackage --composition Composition.swift --layer dev --path ./MyPackage
@@ -71,5 +74,9 @@ swift run package-compose generate-xcodeproj --path .
 - `generate-xcodeproj` uses `swift package generate-xcodeproj` when available.
 - If unavailable on your Swift toolchain, it creates `package-compose.xcworkspace` as an Xcode-openable fallback.
 - `validate` performs a dry-run and prints selected layer, inheritance order, and resolved dependencies.
+- `plan-upgrade` produces ordered wave-by-wave upgrade steps from one layer to another, with `--format text|json`.
+- `open-upgrade-prs` guides you through draft PR creation via `gh` with per-repo confirm/skip/quit prompts.
+- `open-upgrade-prs --yes` runs wave creation without prompts.
+- `open-upgrade-prs --dry-run` prints exact `gh pr create` commands and does not call GitHub.
 - `generate-package` renders a full `Package.swift`-style manifest from your composition for an executable or library package.
 - `scaffold-package` creates an entire package folder with `Package.swift`, starter source file, and tests.

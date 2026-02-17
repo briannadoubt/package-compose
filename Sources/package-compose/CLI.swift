@@ -5,6 +5,18 @@ enum CLICommand {
     case help
     case initialize(path: String)
     case validate(compositionPath: String, layer: String?)
+    case planUpgrade(compositionPath: String, fromLayer: String, toLayer: String, bump: String, format: String)
+    case openUpgradePRs(
+        compositionPath: String,
+        fromLayer: String,
+        toLayer: String,
+        bump: String,
+        yes: Bool,
+        dryRun: Bool,
+        base: String,
+        headPrefix: String?,
+        titlePrefix: String?
+    )
     case resolve(compositionPath: String, packagePath: String, environment: String?)
     case generatePackage(compositionPath: String, packageName: String, outputPath: String, packageType: String, environment: String?)
     case scaffoldPackage(compositionPath: String, packageName: String, rootPath: String, packageType: String, environment: String?, force: Bool)
@@ -25,6 +37,38 @@ enum CLICommand {
             return .validate(
                 compositionPath: Self.value(for: "--composition", in: flags) ?? "Composition.swift",
                 layer: selection
+            )
+        case "plan-upgrade":
+            guard let fromLayer = Self.value(for: "--from", in: flags), !fromLayer.isEmpty else {
+                throw PackageComposeError.usage("Missing --from for plan-upgrade.")
+            }
+            guard let toLayer = Self.value(for: "--to", in: flags), !toLayer.isEmpty else {
+                throw PackageComposeError.usage("Missing --to for plan-upgrade.")
+            }
+            return .planUpgrade(
+                compositionPath: Self.value(for: "--composition", in: flags) ?? "Composition.swift",
+                fromLayer: fromLayer,
+                toLayer: toLayer,
+                bump: Self.value(for: "--bump", in: flags) ?? "major",
+                format: Self.value(for: "--format", in: flags) ?? "text"
+            )
+        case "open-upgrade-prs":
+            guard let fromLayer = Self.value(for: "--from", in: flags), !fromLayer.isEmpty else {
+                throw PackageComposeError.usage("Missing --from for open-upgrade-prs.")
+            }
+            guard let toLayer = Self.value(for: "--to", in: flags), !toLayer.isEmpty else {
+                throw PackageComposeError.usage("Missing --to for open-upgrade-prs.")
+            }
+            return .openUpgradePRs(
+                compositionPath: Self.value(for: "--composition", in: flags) ?? "Composition.swift",
+                fromLayer: fromLayer,
+                toLayer: toLayer,
+                bump: Self.value(for: "--bump", in: flags) ?? "major",
+                yes: Self.hasFlag("--yes", in: flags),
+                dryRun: Self.hasFlag("--dry-run", in: flags),
+                base: Self.value(for: "--base", in: flags) ?? "main",
+                headPrefix: Self.value(for: "--head-prefix", in: flags),
+                titlePrefix: Self.value(for: "--title-prefix", in: flags)
             )
         case "resolve":
             let selection = Self.value(for: "--layer", in: flags) ?? Self.value(for: "--environment", in: flags)
@@ -79,6 +123,37 @@ enum CLICommand {
             let composition = try CompositionIO.readComposition(at: compositionPath)
             let output = try CompositionValidator.validate(composition: composition, layer: layer)
             print(output)
+        case let .planUpgrade(compositionPath, fromLayer, toLayer, bump, format):
+            let composition = try CompositionIO.readComposition(at: compositionPath)
+            let bumpType = try VersionBump(rawValue: bump.normalizedTypeName())
+                .unwrap(or: PackageComposeError.usage("Unsupported --bump '\(bump)'. Use major, minor, or patch."))
+            let outputFormat = try UpgradePlanOutputFormat(rawValue: format.normalizedTypeName())
+                .unwrap(or: PackageComposeError.usage("Unsupported --format '\(format)'. Use text or json."))
+            let plan = try UpgradePlanner.plan(
+                composition: composition,
+                from: fromLayer,
+                to: toLayer,
+                bump: bumpType
+            )
+            print(try plan.rendered(format: outputFormat))
+        case let .openUpgradePRs(compositionPath, fromLayer, toLayer, bump, yes, dryRun, base, headPrefix, titlePrefix):
+            let composition = try CompositionIO.readComposition(at: compositionPath)
+            let bumpType = try VersionBump(rawValue: bump.normalizedTypeName())
+                .unwrap(or: PackageComposeError.usage("Unsupported --bump '\(bump)'. Use major, minor, or patch."))
+            let plan = try UpgradePlanner.plan(
+                composition: composition,
+                from: fromLayer,
+                to: toLayer,
+                bump: bumpType
+            )
+            let options = UpgradePRAssistantOptions(
+                autoApprove: yes,
+                dryRun: dryRun,
+                baseBranch: base,
+                headPrefix: headPrefix,
+                titlePrefix: titlePrefix
+            )
+            try UpgradePRAssistant().run(plan: plan, options: options)
         case let .resolve(compositionPath, packagePath, environment):
             let composition = try CompositionIO.readComposition(at: compositionPath)
             let result = try PackageComposer.applyVersionMap(
@@ -137,6 +212,12 @@ enum CLICommand {
 
       validate [--composition Composition.swift] [--layer dev]
           Validates composition layering, inheritance, and conflicts without writing files.
+
+      plan-upgrade --from core --to app [--bump major] [--format text|json] [--composition Composition.swift]
+          Produces ordered PR/release waves for a deep transitive upgrade.
+
+      open-upgrade-prs --from core --to app [--bump major] [--composition Composition.swift] [--yes] [--dry-run] [--base main] [--head-prefix upgrade/core-major] [--title-prefix \"[MAJOR] core wave\"]
+          Interactive assistant to open draft PRs wave-by-wave via GitHub CLI.
 
       resolve [--composition Composition.swift] [--package Package.swift] [--layer dev]
           Applies composed versions to matching .package(url:..., ...) entries in Package.swift.

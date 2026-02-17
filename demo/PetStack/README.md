@@ -43,6 +43,30 @@ This prints:
 - inherited order
 - fully resolved dependency set
 
+## Build Upgrade Waves (Core Major Bump Planning)
+
+```bash
+swift run --package-path /Users/bri/dev/package-compose package-compose plan-upgrade \
+  --composition /Users/bri/dev/package-compose/demo/PetStack/Composition.swift \
+  --from core \
+  --to app \
+  --bump major
+```
+
+This prints ordered waves (`core`, `services`, `domains`, ...) and direct repositories to update/release in each wave.
+
+To preview exact `gh` commands without creating PRs:
+
+```bash
+swift run --package-path /Users/bri/dev/package-compose package-compose open-upgrade-prs \
+  --composition /Users/bri/dev/package-compose/demo/PetStack/Composition.swift \
+  --from core \
+  --to app \
+  --bump major \
+  --yes \
+  --dry-run
+```
+
 ## Build The App
 
 ```bash
