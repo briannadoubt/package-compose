@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/RoutePresentation.build/master.swiftdeps"
+  },
+  "/Users/bri/dev/package-compose/demo/PetStack/RoutePresentation/Sources/RoutePresentation/AppRouterView.swift": {
+    "dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/RoutePresentation.build/AppRouterView.d",
+    "object": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/RoutePresentation.build/AppRouterView.swift.o",
+    "swiftmodule": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/RoutePresentation.build/AppRouterView~partial.swiftmodule",
+    "swift-dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/RoutePresentation.build/AppRouterView.swiftdeps",
+    "diagnostics": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/RoutePresentation.build/AppRouterView.dia"
+  }
+}

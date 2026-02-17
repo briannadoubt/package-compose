@@ -1,0 +1,3 @@
+module Network {
+    header "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/Network.build/include/Network-Swift.h"
+}

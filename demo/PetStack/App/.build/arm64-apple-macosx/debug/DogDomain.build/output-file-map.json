@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/DogDomain.build/master.swiftdeps"
+  },
+  "/Users/bri/dev/package-compose/demo/PetStack/Domains/Sources/DogDomain/DogDomain.swift": {
+    "dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/DogDomain.build/DogDomain.d",
+    "object": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/DogDomain.build/DogDomain.swift.o",
+    "swiftmodule": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/DogDomain.build/DogDomain~partial.swiftmodule",
+    "swift-dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/DogDomain.build/DogDomain.swiftdeps",
+    "diagnostics": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/DogDomain.build/DogDomain.dia"
+  }
+}

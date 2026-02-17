@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/CatService.build/master.swiftdeps"
+  },
+  "/Users/bri/dev/package-compose/demo/PetStack/Services/Sources/CatService/CatService.swift": {
+    "dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/CatService.build/CatService.d",
+    "object": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/CatService.build/CatService.swift.o",
+    "swiftmodule": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/CatService.build/CatService~partial.swiftmodule",
+    "swift-dependencies": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/CatService.build/CatService.swiftdeps",
+    "diagnostics": "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/CatService.build/CatService.dia"
+  }
+}

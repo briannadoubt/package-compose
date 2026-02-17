@@ -1,0 +1,3 @@
+module CatService {
+    header "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/CatService.build/include/CatService-Swift.h"
+}

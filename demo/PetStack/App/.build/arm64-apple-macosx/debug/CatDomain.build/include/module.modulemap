@@ -1,0 +1,3 @@
+module CatDomain {
+    header "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/CatDomain.build/include/CatDomain-Swift.h"
+}
