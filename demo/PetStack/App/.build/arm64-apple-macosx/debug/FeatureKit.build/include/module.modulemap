@@ -1,3 +1,0 @@
-module FeatureKit {
-    header "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/FeatureKit.build/include/FeatureKit-Swift.h"
-}

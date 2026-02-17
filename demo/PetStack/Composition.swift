@@ -27,36 +27,36 @@ let composition = Composition(
             ]
         ),
         .layer(
-            "domainkit",
+            "domainLayer",
             extends: ["domains"],
             dependencies: [
-                .package(url: "https://example.local/domainkit/domainkit.git", from: "5.0.0")
+                .package(url: "https://example.local/domain-layer/domain-layer.git", from: "5.0.0")
             ]
         ),
         .layer(
             "features",
-            extends: ["domainkit"],
+            extends: ["domainLayer"],
             dependencies: [
                 .package(url: "https://example.local/features/pets.git", from: "6.0.0")
             ]
         ),
         .layer(
-            "featurekit",
+            "featureLayer",
             extends: ["features"],
             dependencies: [
-                .package(url: "https://example.local/featurekit/featurekit.git", from: "7.0.0")
+                .package(url: "https://example.local/feature-layer/feature-layer.git", from: "7.0.0")
             ]
         ),
         .layer(
-            "routePresentation",
-            extends: ["featurekit"],
+            "presentationLayer",
+            extends: ["featureLayer"],
             dependencies: [
-                .package(url: "https://example.local/route/route-presentation.git", from: "8.0.0")
+                .package(url: "https://example.local/presentation-layer/presentation-layer.git", from: "8.0.0")
             ]
         ),
         .layer(
             "app",
-            extends: ["routePresentation"],
+            extends: ["presentationLayer"],
             dependencies: [
                 .package(url: "https://example.local/app/pets-app.git", from: "9.0.0")
             ]

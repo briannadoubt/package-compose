@@ -1,3 +1,0 @@
-module Fetcher {
-    header "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/Fetcher.build/include/Fetcher-Swift.h"
-}

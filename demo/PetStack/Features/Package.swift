@@ -8,13 +8,13 @@ let package = Package(
         .library(name: "PetsFeature", targets: ["PetsFeature"])
     ],
     dependencies: [
-        .package(path: "../FeatureKit")
+        .package(path: "../FeatureLayer")
     ],
     targets: [
         .target(
             name: "PetsFeature",
             dependencies: [
-                .product(name: "FeatureKit", package: "FeatureKit")
+                .product(name: "FeatureLayer", package: "FeatureLayer")
             ]
         )
     ]

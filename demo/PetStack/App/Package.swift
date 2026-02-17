@@ -8,13 +8,13 @@ let package = Package(
         .executable(name: "PetsApp", targets: ["PetsApp"])
     ],
     dependencies: [
-        .package(path: "../RoutePresentation")
+        .package(path: "../PresentationLayer")
     ],
     targets: [
         .executableTarget(
             name: "PetsApp",
             dependencies: [
-                .product(name: "RoutePresentation", package: "RoutePresentation")
+                .product(name: "PresentationLayer", package: "PresentationLayer")
             ]
         )
     ]

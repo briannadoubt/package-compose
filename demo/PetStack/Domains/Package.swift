@@ -9,21 +9,21 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Services"),
-        .package(path: "../DomainKit")
+        .package(path: "../DomainLayer")
     ],
     targets: [
         .target(
             name: "CatDomain",
             dependencies: [
                 .product(name: "CatService", package: "Services"),
-                .product(name: "DomainKit", package: "DomainKit")
+                .product(name: "DomainLayer", package: "DomainLayer")
             ]
         ),
         .target(
             name: "DogDomain",
             dependencies: [
                 .product(name: "DogService", package: "Services"),
-                .product(name: "DomainKit", package: "DomainKit")
+                .product(name: "DomainLayer", package: "DomainLayer")
             ]
         )
     ]

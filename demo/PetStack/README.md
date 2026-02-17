@@ -2,19 +2,19 @@
 
 This demo models a deep app architecture:
 
-`Core -> Services -> Domains -> DomainKit -> Features -> FeatureKit -> RoutePresentation -> App`
+`Core -> Services -> Domains -> DomainLayer -> Features -> FeatureLayer -> PresentationLayer -> App`
 
 ## Package Layout
 
 - `Core/Network`: network shim package.
 - `Core/Components`: shared SwiftUI components.
 - `Services`: `CatService`, `DogService`.
-- `DomainKit`: `Fetcher` target exposed by `DomainKit` product.
+- `DomainLayer`: `Fetcher` target exposed by `DomainLayer` product.
 - `Domains`: `CatDomain`, `DogDomain`.
-- `FeatureKit`: shared action panel that calls both domains.
+- `FeatureLayer`: shared action panel that calls both domains.
 - `Features`: `PetsFeature`.
-- `RoutePresentation`: simple SwiftUI router.
-- `App`: SwiftUI app target using `RoutePresentation`.
+- `PresentationLayer`: simple SwiftUI router.
+- `App`: SwiftUI app target using `PresentationLayer`.
 
 ## Composition
 
@@ -23,10 +23,10 @@ This demo models a deep app architecture:
 - `core`
 - `services`
 - `domains`
-- `domainkit`
+- `domainLayer`
 - `features`
-- `featurekit`
-- `routePresentation`
+- `featureLayer`
+- `presentationLayer`
 - `app`
 
 ## Validate Layer Resolution
@@ -79,7 +79,7 @@ When `Core` bumps major:
 
 1. Change `core` versions once in `Composition.swift`.
 2. Run `validate --layer app`.
-3. Fix only explicit layer conflicts where needed (usually bottlenecks like `DomainKit`/`FeatureKit`).
+3. Fix only explicit layer conflicts where needed (usually bottlenecks like `DomainLayer`/`FeatureLayer`).
 4. Regenerate or resolve manifests for impacted repos.
 
 You avoid manually hunting every transitive consumer first; layer resolution tells you where to act.

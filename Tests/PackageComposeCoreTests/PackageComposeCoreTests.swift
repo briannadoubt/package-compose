@@ -164,7 +164,7 @@ final class PackageComposeCoreTests: XCTestCase {
         ])
 
         XCTAssertThrowsError(
-            try UpgradePlanner.plan(composition: composition, from: "featurekit", to: "app", bump: .major)
+            try UpgradePlanner.plan(composition: composition, from: "featureLayer", to: "app", bump: .major)
         ) { error in
             guard case PackageComposeError.usage = error else {
                 XCTFail("Expected usage error, got \(error)")

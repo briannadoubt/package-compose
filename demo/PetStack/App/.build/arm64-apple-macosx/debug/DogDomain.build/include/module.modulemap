@@ -1,3 +1,0 @@
-module DogDomain {
-    header "/Users/bri/dev/package-compose/demo/PetStack/App/.build/arm64-apple-macosx/debug/DogDomain.build/include/DogDomain-Swift.h"
-}

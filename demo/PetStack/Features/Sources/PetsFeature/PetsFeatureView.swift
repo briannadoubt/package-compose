@@ -1,5 +1,5 @@
 import SwiftUI
-import FeatureKit
+import FeatureLayer
 
 public struct PetsFeatureView: View {
     public init() {}
